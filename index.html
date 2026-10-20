@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>T-WAVE Admin — Support</title>
+<title>Silicon Flow Admin — Support</title>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
@@ -328,9 +328,9 @@ button{cursor:pointer}
 <div id="loginPage">
 
   <div class="loginBrand">
-    <div class="tensor">TensorWave</div>
+    <div class="tensor">Silicon Flow</div>
     <div class="waveLogo">🌊</div>
-    <div class="loginTitle">T-WAVE ADMIN</div>
+    <div class="loginTitle">SILICON FLOW ADMIN</div>
     <div class="loginSub">Support &amp; message panel</div>
   </div>
 
@@ -360,7 +360,7 @@ button{cursor:pointer}
 <div id="adminPage">
 
   <div class="adminTop">
-    <div class="adminBrand">T-WAVE <span>ADMIN</span></div>
+    <div class="adminBrand">SILICON FLOW <span>ADMIN</span></div>
     <button class="signOutBtn" onclick="adminSignOut()">SIGN OUT</button>
   </div>
 
@@ -373,7 +373,7 @@ button{cursor:pointer}
   <div class="referralsPage" id="referralsPage" style="display:none">
     <div class="refHead">
       <h1>Referrals</h1>
-      <p>Everyone who signed up with a friend's T-WAVE ID. Confirm they're real, then reward the referrer.</p>
+      <p>Everyone who signed up with a friend's Silicon Flow ID. Confirm they're real, then reward the referrer.</p>
     </div>
     <div class="refList" id="refList">
       <div class="emptyList">No referrals yet.</div>
@@ -438,7 +438,7 @@ button{cursor:pointer}
 
       <div class="balancePanel" id="balancePanel">
         <div class="balanceInfo">
-          <span class="balanceLabel">T-WAVE BALANCE</span>
+          <span class="balanceLabel">SFC BALANCE</span>
           <span class="balanceValue" id="balanceValue">—</span>
         </div>
         <div class="balanceControls">
@@ -481,7 +481,7 @@ button{cursor:pointer}
 <script>
 
 /* =========================================================
-   FIREBASE CONFIG (same project as the T-WAVE app)
+   FIREBASE CONFIG (same project as the Silicon Flow app)
 ========================================================= */
 
 const firebaseConfig = {
@@ -673,7 +673,7 @@ auth.onAuthStateChanged(async user => {
 
         document.body.innerHTML =
           '<div class="deniedBox"><h2>Not authorized</h2>' +
-          '<p>This account is not set up for admin access. Ask the T-WAVE owner to add your UID to the <b>admins</b> collection in Firestore, then sign in again.</p>' +
+          '<p>This account is not set up for admin access. Ask the Silicon Flow owner to add your UID to the <b>admins</b> collection in Firestore, then sign in again.</p>' +
           '<p style="margin-top:14px;color:#7b93a4">UID: ' + escapeHtml(user.uid) + '</p></div>';
 
         await auth.signOut();
@@ -934,7 +934,7 @@ function listenToUserBalance(uid){
   unsubscribeUserBalance = db.collection("users").doc(uid).onSnapshot(function(snap){
 
     const bal = snap.exists ? Number(snap.data().balance || 0) : 0;
-    if(el) el.textContent = bal.toLocaleString() + " T-WAVE";
+    if(el) el.textContent = bal.toLocaleString() + " SFC";
 
   }, function(e){ console.log("balance:",e); if(el) el.textContent = "—"; });
 
@@ -1051,8 +1051,8 @@ async function payReferralPurchaseBonus(referrerUid){
     });
 
     sendAdminChatNotice(referrerUid,
-      "🎉 Your invited friend just bought T-WAVE! You've earned another ₦" +
-      amounts.purchaseNaira.toLocaleString() + " (" + bonusTwave + " T-WAVE)."
+      "🎉 Your invited friend just bought SFC! You've earned another ₦" +
+      amounts.purchaseNaira.toLocaleString() + " (" + bonusTwave + " SFC)."
     );
 
   }
@@ -1236,7 +1236,7 @@ function listenToReferrals(){
                   '<button class="refRejectBtn" onclick="rejectReferral(\'' + id + '\')">✖️ Reject</button>' +
                 '</div>'
               : '<div class="refNote">' +
-                  (status === "rewarded" ? "Referrer was credited for the signup. They'll be credited again automatically the moment this user buys their first T-WAVE." : "No bonus was given.") +
+                  (status === "rewarded" ? "Referrer was credited for the signup. They'll be credited again automatically the moment this user buys their first SFC." : "No bonus was given.") +
                 '</div>') +
           '</div>';
 
@@ -1372,7 +1372,7 @@ async function approveReferral(refId){
       });
 
       // Link the new user to their referrer so a second bonus can be
-      // paid automatically, once, the first time they buy T-WAVE.
+      // paid automatically, once, the first time they buy SFC.
       tx.update(newUserRef, {
         referredByUid: referrerDocId,
         firstPurchaseRewarded: alreadyRewarded
@@ -1392,12 +1392,12 @@ async function approveReferral(refId){
 
     const congratsForReferrer =
       "🎉 Someone signed up with your referral code! You've earned ₦" +
-      amounts.signupNaira.toLocaleString() + " (" + signupBonusTwave + " T-WAVE). " +
-      "Remind them to buy their first T-WAVE — you'll earn another ₦" +
+      amounts.signupNaira.toLocaleString() + " (" + signupBonusTwave + " SFC). " +
+      "Remind them to buy their first SFC — you'll earn another ₦" +
       amounts.purchaseNaira.toLocaleString() + " the moment they do!";
 
     const welcomeForNewUser =
-      "🎉 Your account is verified! Buy your first T-WAVE coin to get started — " +
+      "🎉 Your account is verified! Buy your first SFC coin to get started — " +
       "it also earns your friend a reward for inviting you. 🙌";
 
     sendAdminChatNotice(referrerDocId, congratsForReferrer);
