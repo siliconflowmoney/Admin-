@@ -174,12 +174,15 @@ const firebaseConfig={
 firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(), db=firebase.firestore();
 const CLOUD={name:"kh5apnri",preset:"omega_receipts"};
+const GLOBAL_BASE=64000.098;   /* same OMX starting value as the member app */
+const fmtG=v=>Number(v).toLocaleString("en-US",{minimumFractionDigits:3,maximumFractionDigits:3});
 
 const $=id=>document.getElementById(id);
 const fmt=n=>"₦"+Number(n||0).toLocaleString("en-US",{maximumFractionDigits:2});
 const esc=v=>String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 const ms=t=>t&&t.toMillis?t.toMillis():0;
 const ts=()=>firebase.firestore.FieldValue.serverTimestamp();
+const whenMs=n=>n?new Date(n).toLocaleString([],{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"}):"";
 const when=t=>{const m=ms(t);return m?new Date(m).toLocaleString([],{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"}):""};
 function normalizePhone(p){let v=String(p||"").trim().replace(/[^\d+]/g,"");if(v.startsWith("00"))v="+"+v.substring(2);return v}
 const phoneToEmail=p=>normalizePhone(p).replace(/\D/g,"")+"@t-wave.app";
@@ -250,7 +253,7 @@ function startAll(){
   unsubs.push(db.collection("globalHistory").orderBy("createdAt","desc").limit(20).onSnapshot(s=>{
     $("retList").innerHTML=s.docs.length?s.docs.map(d=>{const x=d.data(),p=Number(x.pct)||0;
       return'<div class="card"><div class="row"><b class="'+(p>=0?"up":"down")+'">'+(p>=0?"+":"")+p.toFixed(2)+'% overall</b><span class="sm">'+when(x.createdAt)+'</span></div>'+
-        '<div class="sm">'+(x.scope==="all"||!x.scope?"All packages":"Tier "+String(x.scope).replace("t",""))+' · index '+Number(x.index).toFixed(2)+'</div>'+
+        '<div class="sm">'+(x.scope==="all"||!x.scope?"All packages":"Tier "+String(x.scope).replace("t",""))+' · OMX value '+fmtG(GLOBAL_BASE*Number(x.index)/100)+'</div>'+
         (x.note?'<div class="kv">'+esc(x.note)+'</div>':'')+'</div>'}).join(""):'<div class="empty">Nothing posted yet.</div>'},e=>console.error(e)));
   /* users */
   unsubs.push(db.collection("users").orderBy("createdAt","desc").limit(100).onSnapshot(s=>{
@@ -274,7 +277,7 @@ function startAll(){
 /* ---------------- purchases ---------------- */
 async function notify(uid,text){
   try{
-    await db.collection("chats").doc(uid).collection("messages").add({sender:"admin",text:text,imageUrl:null,createdAt:ts()});
+    await db.collection("chats").doc(uid).collection("messages").add({sender:"admin",text:text,imageUrl:null,cAt:Date.now(),createdAt:ts()});
     await db.collection("chats").doc(uid).set({lastText:text,updatedAt:ts(),unreadUser:firebase.firestore.FieldValue.increment(1)},{merge:true})
   }catch(e){console.log(e)}}
 async function confirmPurchase(id){
@@ -353,16 +356,16 @@ function openThread(uid){
   db.collection("chats").doc(uid).get().then(s=>{$("threadName").textContent=s.exists?(s.data().userId||s.data().phone||uid.slice(0,8)):uid.slice(0,8)}).catch(()=>{});
   db.collection("chats").doc(uid).set({unreadAdmin:0},{merge:true}).catch(()=>{});
   if(threadUnsub)threadUnsub();
-  threadUnsub=db.collection("chats").doc(uid).collection("messages").orderBy("createdAt","asc").limit(300).onSnapshot(s=>{
+  threadUnsub=db.collection("chats").doc(uid).collection("messages").orderBy("cAt","asc").limit(300).onSnapshot(s=>{
     const b=$("threadBody");
     b.innerHTML=s.docs.length?s.docs.map(d=>{const m=d.data(),mine=m.sender==="admin";
       return'<div class="bub '+(mine?"me":"")+'">'+(m.imageUrl?'<img src="'+esc(m.imageUrl)+'" alt="" onclick="window.open(this.src)">':"")+
-        (m.text?esc(m.text).replace(/\n/g,"<br>"):"")+'<small>'+when(m.createdAt)+'</small></div>'}).join(""):'<div class="empty">No messages yet.</div>';
+        (m.text?esc(m.text).replace(/\n/g,"<br>"):"")+'<small>'+whenMs(m.cAt)+'</small></div>'}).join(""):'<div class="empty">No messages yet.</div>';
     b.scrollTop=b.scrollHeight},e=>console.error(e))}
 function closeThread(){selectedUid=null;if(threadUnsub){threadUnsub();threadUnsub=null}$("thread").classList.remove("on");$("chatListWrap").classList.remove("hide")}
 async function sendReply(text,img){
   if(!selectedUid)return;
-  await db.collection("chats").doc(selectedUid).collection("messages").add({sender:"admin",text:text||"",imageUrl:img||null,createdAt:ts()});
+  await db.collection("chats").doc(selectedUid).collection("messages").add({sender:"admin",text:text||"",imageUrl:img||null,cAt:Date.now(),createdAt:ts()});
   await db.collection("chats").doc(selectedUid).set({lastText:img?"📷 Photo":text,updatedAt:ts(),unreadUser:firebase.firestore.FieldValue.increment(1)},{merge:true})}
 async function sendReplyText(){const i=$("tText"),t=i.value.trim();if(!t)return;i.value="";try{await sendReply(t,null)}catch(e){i.value=t;alert(friendly(e))}}
 $("tText").addEventListener("keydown",e=>{if(e.key==="Enter")sendReplyText()});
